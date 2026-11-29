@@ -175,3 +175,60 @@ export interface MyAttendance {
   threshold: number
   groups: MyGroupAttendance[]
 }
+
+// --- admin dashboard ---------------------------------------------------------------
+
+export interface PeopleCounts {
+  admins: number
+  instructors: number
+  learners: number
+  /** Any role. */
+  deactivated: number
+}
+
+export interface GroupOverview extends AttendanceStats {
+  group_id: number
+  group_name: string
+  learner_count: number
+  session_count: number
+  last_session_on: string | null // YYYY-MM-DD
+  /** Current learner members below the threshold in this group. */
+  below_count: number
+}
+
+export interface AtRiskGroup extends AttendanceStats {
+  group_id: number
+  group_name: string
+}
+
+export interface AtRiskLearner {
+  user_id: number
+  name: string
+  email: string
+  /** Every group they're below the threshold in, lowest first. */
+  groups: AtRiskGroup[]
+}
+
+export interface WeekAttendance {
+  week_start: string // a Monday, YYYY-MM-DD
+  sessions: number
+  percentage: number | null
+}
+
+export interface AttendanceOverview {
+  threshold: number
+  people: PeopleCounts
+  group_count: number
+  session_count: number
+  sessions_last_30_days: number
+  open_sessions: number
+  overall: AttendanceStats
+  /** Lowest attendance first. */
+  groups: GroupOverview[]
+  /** Learners below the threshold in at least one group. */
+  at_risk_total: number
+  /** Lowest percentage first; at most 10 learners. */
+  at_risk: AtRiskLearner[]
+  /** Oldest first, this week last. */
+  weekly: WeekAttendance[]
+}

@@ -3,6 +3,7 @@ from fastapi import APIRouter, status
 from app.attendance import service, summary
 from app.attendance.models import AttendanceSession
 from app.attendance.schemas import (
+    AttendanceOverview,
     GroupAttendanceSummary,
     MyAttendance,
     RecordsUpdate,
@@ -10,7 +11,7 @@ from app.attendance.schemas import (
     SessionDetail,
     SessionSummary,
 )
-from app.auth.dependencies import CurrentUser
+from app.auth.dependencies import AdminUser, CurrentUser
 from app.clock import Today
 from app.db import SessionDep
 from app.groups.models import Group
@@ -104,3 +105,9 @@ def group_attendance_summary(
 def my_attendance(user: CurrentUser, session: SessionDep) -> MyAttendance:
     """The caller's own attendance in each of their groups."""
     return summary.my_attendance(session, user)
+
+
+@router.get("/attendance/overview")
+def attendance_overview(user: AdminUser, session: SessionDep, today: Today) -> AttendanceOverview:
+    """Organisation-wide attendance for the admin dashboard. Admins only."""
+    return summary.org_overview(session, user.org_id, today)

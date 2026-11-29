@@ -20,5 +20,7 @@ export const queryKeys = {
   groupAttendanceSummary: (groupId: number) => ['groups', groupId, 'attendance-summary'] as const,
 
   session: (id: number) => ['sessions', id] as const,
+  // Not under ['groups']: it covers the whole organisation, and is cheap to refetch.
+  attendanceOverview: ['attendance', 'overview'] as const,
   myAttendance: ['me', 'attendance'] as const,
 }
