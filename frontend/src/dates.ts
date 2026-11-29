@@ -24,3 +24,8 @@ export function localToday(now: Date = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, '0')
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
 }
+
+/** "2 Nov" in the browser's language: for chart labels where the year is obvious. */
+export function formatShortDate(isoDate: string, locale?: string): string {
+  return parseCalendarDate(isoDate).toLocaleDateString(locale, { day: 'numeric', month: 'short' })
+}

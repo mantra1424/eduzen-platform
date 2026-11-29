@@ -109,3 +109,60 @@ class MyGroupAttendance(AttendanceStats):
 class MyAttendance(SQLModel):
     threshold: int
     groups: list[MyGroupAttendance]
+
+
+# --- admin dashboard --------------------------------------------------------------
+
+
+class PeopleCounts(SQLModel):
+    admins: int
+    instructors: int
+    learners: int
+    deactivated: int  # any role
+
+
+class GroupOverview(AttendanceStats):
+    """One group's totals: every mark in it added together."""
+
+    group_id: int
+    group_name: str
+    learner_count: int  # current learner members
+    session_count: int
+    last_session_on: date | None
+    below_count: int  # current learner members below the threshold here
+
+
+class AtRiskGroup(AttendanceStats):
+    """One group where a learner is below the threshold."""
+
+    group_id: int
+    group_name: str
+
+
+class AtRiskLearner(SQLModel):
+    """A current, active learner below the threshold in at least one group."""
+
+    user_id: int
+    name: str
+    email: str
+    groups: list[AtRiskGroup]  # lowest first
+
+
+class WeekAttendance(SQLModel):
+    week_start: date  # Monday
+    sessions: int
+    percentage: float | None  # None when nothing counted that week
+
+
+class AttendanceOverview(SQLModel):
+    threshold: int
+    people: PeopleCounts
+    group_count: int
+    session_count: int
+    sessions_last_30_days: int
+    open_sessions: int
+    overall: AttendanceStats  # every mark in the organisation
+    groups: list[GroupOverview]  # lowest attendance first
+    at_risk_total: int  # learners below the threshold in at least one group
+    at_risk: list[AtRiskLearner]  # lowest percentage first, at most AT_RISK_LIMIT learners
+    weekly: list[WeekAttendance]  # the last WEEKS weeks, oldest first, this week included

@@ -2,6 +2,7 @@
 
 import { apiFetch } from './client'
 import type {
+  AttendanceOverview,
   Group,
   GroupAttendanceSummary,
   MyAttendance,
@@ -107,4 +108,7 @@ export const api = {
     apiFetch<GroupAttendanceSummary>(`/groups/${groupId}/attendance-summary`, { signal }),
 
   myAttendance: (signal?: AbortSignal) => apiFetch<MyAttendance>('/me/attendance', { signal }),
+
+  attendanceOverview: (signal?: AbortSignal) =>
+    apiFetch<AttendanceOverview>('/attendance/overview', { signal }),
 }

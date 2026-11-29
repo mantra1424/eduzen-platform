@@ -1,9 +1,18 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { setToken } from '../api/token'
 import type { MyGroupAttendance, StudentAttendance, User } from '../api/types'
-import { admin, ceSem5, collegeOrg, companyOrg, healthy, student, teacher } from '../test/fixtures'
+import {
+  admin,
+  ceSem5,
+  collegeOrg,
+  companyOrg,
+  emptyOverview,
+  healthy,
+  student,
+  teacher,
+} from '../test/fixtures'
 import { mockApi, renderAt } from '../test/utils'
 import { percentageText, sessionsNeeded } from './stats'
 
@@ -256,20 +265,20 @@ describe('student dashboard card', () => {
     expect(await screen.findByText("You haven't been added to any teams yet.")).toBeInTheDocument()
   })
 
-  it('is only shown to learners; the status card only to admins', async () => {
+  it('is only shown to learners; the server status only to admins', async () => {
     loggedInAs(teacher)
     const first = renderAt('/')
     await screen.findByRole('heading', { name: 'Welcome, Priya Shah' })
     expect(screen.queryByRole('region', { name: 'My attendance' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'System status' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/API and database/)).not.toBeInTheDocument()
     first.unmount()
 
-    loggedInAs(admin, { 'GET /health': [200, healthy] })
+    loggedInAs(admin, {
+      'GET /health': [200, healthy],
+      'GET /attendance/overview': [200, emptyOverview],
+    })
     renderAt('/')
-    expect(await screen.findByRole('heading', { name: 'System status' })).toBeInTheDocument()
-    await waitFor(() =>
-      expect(screen.getByText('API and database are running.')).toBeInTheDocument(),
-    )
+    expect(await screen.findByText(/API and database are running/)).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'My attendance' })).not.toBeInTheDocument()
   })
 })

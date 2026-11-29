@@ -4,6 +4,7 @@ import { api } from '../api/endpoints'
 import { queryKeys } from '../api/queryKeys'
 import { useAuth } from '../auth/AuthContext'
 import { useOrganization } from '../auth/useOrganization'
+import { AdminOverview } from '../attendance/AdminOverview'
 import { MyAttendanceCard } from '../attendance/MyAttendanceCard'
 import { roleLabel } from '../labels'
 
@@ -33,13 +34,15 @@ export function DashboardPage() {
 
       {user.role === 'learner' && org && <MyAttendanceCard orgType={org.type} />}
 
+      {isAdmin && org && <AdminOverview orgType={org.type} />}
+
       {isAdmin && (
-        <div className="card" role="status" aria-live="polite">
-          <h2>System status</h2>
-          {health.isPending && <p>Checking the server…</p>}
-          {health.isError && <p className="error">API unavailable: {health.error.message}</p>}
-          {health.isSuccess && <p className="success">API and database are running.</p>}
-        </div>
+        // A one-line status at the bottom: only interesting when something is wrong.
+        <p className="system-status small" role="status" aria-live="polite">
+          {health.isPending && <span className="muted">Checking the server…</span>}
+          {health.isError && <span className="error">API unavailable: {health.error.message}</span>}
+          {health.isSuccess && <span className="success">● API and database are running.</span>}
+        </p>
       )}
     </section>
   )

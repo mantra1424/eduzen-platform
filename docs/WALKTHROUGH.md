@@ -20,7 +20,16 @@ The demo data is reset every night.
 
 The admin's menu has **Dashboard**, **People** and **Classrooms**.
 
-![Admin dashboard](screenshots/01-admin-dashboard.png)
+**Dashboard**: the whole college's attendance at a glance:
+- **Key numbers**: overall attendance, how many students are below 75%, head counts, and how
+  many classes were held in the last 30 days.
+- **Attendance by week**: the last 8 weeks against the 75% line. Hover over a bar (or tab to it)
+  for the exact figure.
+- **Below 75%**: each student once, with every class they're below in, lowest first. Each
+  class links straight to its attendance.
+- **Classrooms**: every classroom, lowest attendance first, with how many are below 75%.
+
+![Admin dashboard with attendance stats](screenshots/01-admin-dashboard.png)
 
 **People**: add someone (they get a login), change their role, and deactivate people who leave.
 A deactivated person can't log in, but their attendance history is kept.

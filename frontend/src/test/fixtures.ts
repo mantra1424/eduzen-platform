@@ -1,4 +1,4 @@
-import type { Organization, SessionDetail, User } from '../api/types'
+import type { AttendanceOverview, Organization, SessionDetail, User } from '../api/types'
 
 export const collegeOrg: Organization = {
   id: 1,
@@ -99,4 +99,32 @@ export function sessionDetail(overrides: Partial<SessionDetail> = {}): SessionDe
     ],
     ...overrides,
   }
+}
+
+const noStats = {
+  present: 0,
+  late: 0,
+  absent: 0,
+  excused: 0,
+  counted: 0,
+  percentage: null,
+  below_threshold: false,
+}
+
+/** An organisation with no attendance at all: the admin dashboard's empty state. */
+export const emptyOverview: AttendanceOverview = {
+  threshold: 75,
+  people: { admins: 1, instructors: 0, learners: 0, deactivated: 0 },
+  group_count: 0,
+  session_count: 0,
+  sessions_last_30_days: 0,
+  open_sessions: 0,
+  overall: noStats,
+  groups: [],
+  at_risk_total: 0,
+  at_risk: [],
+  weekly: [
+    { week_start: '2026-11-16', sessions: 0, percentage: null },
+    { week_start: '2026-11-23', sessions: 0, percentage: null },
+  ],
 }

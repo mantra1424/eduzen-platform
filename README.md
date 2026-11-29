@@ -19,6 +19,7 @@ Each organisation's data is kept fully separate.
 - Login with argon2-hashed passwords and JWT tokens; logout; expired sessions send users back to login
 - Login lockout: 5 wrong passwords for an email lock it for 15 minutes (unknown emails too, so it never reveals who has an account)
 - Strict Content-Security-Policy and security headers on the website
+- Admin dashboard: overall and weekly attendance, students below 75% across all classes, per-class comparison
 - Admin user management and groups (classrooms/teams) with role-based permissions
 - Every query is limited to the caller's organisation
 
