@@ -37,11 +37,21 @@ def test_reset_creates_both_demo_organisations(session: Session):
     company = org(session, demo.COMPANY_SLUG)
     assert college.type == "college"
     assert company.type == "company"
-    assert count(session, User, User.org_id == college.id) == 13  # 1 admin, 2 teachers, 10 students
-    assert count(session, User, User.org_id == company.id) == 8
-    assert count(session, Group, Group.org_id == college.id) == 2
-    assert count(session, AttendanceSession, AttendanceSession.org_id == college.id) == 16
-    assert count(session, AttendanceSession, AttendanceSession.org_id == company.id) == 6
+    # 1 admin, 3 teachers, 24 students and 1 former student
+    assert count(session, User, User.org_id == college.id) == 29
+    assert count(session, User, User.org_id == company.id) == 15  # 1 admin, 2 trainers, 12
+    assert count(session, Group, Group.org_id == college.id) == 3
+    assert count(session, Group, Group.org_id == company.id) == 2
+    assert count(session, AttendanceSession, AttendanceSession.org_id == college.id) == 48
+    assert count(session, AttendanceSession, AttendanceSession.org_id == company.id) == 18
+
+
+def test_one_former_student_is_deactivated_and_in_no_group(session: Session):
+    demo.reset(session, TODAY)
+    former = session.exec(select(User).where(User.email == "parth@college.example.com")).one()
+
+    assert former.is_active is False
+    assert count(session, GroupMember, GroupMember.user_id == former.id) == 0
 
 
 def test_demo_logins_work(client: TestClient, session: Session):
@@ -68,7 +78,7 @@ def test_sessions_are_past_weekdays_with_only_the_latest_open(session: Session):
     ).all()
 
     assert all(s.held_on < TODAY and s.held_on.weekday() < 5 for s in sessions)
-    assert [s.closed_at is None for s in sessions] == [False] * 9 + [True]
+    assert [s.closed_at is None for s in sessions] == [False] * 19 + [True]
 
 
 def test_every_learner_is_marked_in_every_session(session: Session):
@@ -88,12 +98,11 @@ def test_every_learner_is_marked_in_every_session(session: Session):
 
 
 def test_the_demo_student_shows_a_warning(session: Session):
+    """The one-click student login should show the low-attendance warning."""
     demo.reset(session, TODAY)
-    rohan = session.exec(select(User).where(User.email == "rohan@college.example.com")).one()
-
-    groups = my_attendance(session, rohan).groups
-
-    assert any(g.below_threshold for g in groups)
+    for email in ("rohan@college.example.com", "student@college.example.com"):
+        learner = session.exec(select(User).where(User.email == email)).one()
+        assert any(g.below_threshold for g in my_attendance(session, learner).groups), email
 
 
 def _all_marks(session: Session) -> list[tuple[str, str, date, str]]:
