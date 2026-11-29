@@ -37,6 +37,7 @@ class Person:
     role: UserRole
     # Chance of being marked present (learners only); the rest is absent, late or excused.
     attendance: float = 0.9
+    active: bool = True  # False = left the organisation; shows how admins deactivate people
 
 
 @dataclass
@@ -57,45 +58,129 @@ class DemoOrg:
     groups: list[DemoGroup]
 
 
+def _learners(domain: str, rows: list[tuple[str, str, float]]) -> list[Person]:
+    return [Person(name, f"{user}@{domain}", UserRole.learner, rate) for name, user, rate in rows]
+
+
 def _college() -> DemoOrg:
     d = "college.example.com"
-    students = [
-        Person("Aarav Shah", f"aarav@{d}", UserRole.learner, 0.95),
-        Person("Diya Patel", f"diya@{d}", UserRole.learner, 0.9),
-        Person("Ishaan Mehta", f"ishaan@{d}", UserRole.learner, 0.85),
-        Person("Kavya Iyer", f"kavya@{d}", UserRole.learner, 0.97),
-        Person("Rohan Desai", f"rohan@{d}", UserRole.learner, 0.5),  # below 75%: shows the warning
-        Person("Sneha Reddy", f"student@{d}", UserRole.learner, 0.6),  # the demo student login
-        Person("Arjun Nair", f"arjun@{d}", UserRole.learner, 0.88),
-        Person("Meera Joshi", f"meera@{d}", UserRole.learner, 0.92),
-        Person("Vihaan Kulkarni", f"vihaan@{d}", UserRole.learner, 0.8),
-        Person("Ananya Rao", f"ananya@{d}", UserRole.learner, 0.9),
-    ]
+    # Fictional names. A realistic spread: most students attend well, a few fall below 75%.
+    students = _learners(
+        d,
+        [
+            ("Aarav Shah", "aarav", 0.95),
+            ("Diya Patel", "diya", 0.9),
+            ("Ishaan Mehta", "ishaan", 0.85),
+            ("Kavya Iyer", "kavya", 0.97),
+            ("Rohan Desai", "rohan", 0.5),  # well below 75%: shows the warning
+            ("Sneha Reddy", "student", 0.55),  # the demo student login: shows the warning
+            ("Arjun Nair", "arjun", 0.88),
+            ("Meera Joshi", "meera", 0.92),
+            ("Vihaan Kulkarni", "vihaan", 0.8),
+            ("Ananya Rao", "ananya", 0.9),
+            ("Aditya Pandya", "aditya", 0.93),
+            ("Riddhi Trivedi", "riddhi", 0.96),
+            ("Harsh Vaghela", "harsh", 0.72),
+            ("Nidhi Bhatt", "nidhi", 0.89),
+            ("Yash Chauhan", "yash", 0.83),
+            ("Khushi Parmar", "khushi", 0.94),
+            ("Dhruv Solanki", "dhruv", 0.6),
+            ("Prisha Thakkar", "prisha", 0.91),
+            ("Jay Rathod", "jay", 0.86),
+            ("Hetvi Modi", "hetvi", 0.98),
+            ("Kunal Gohil", "kunal", 0.78),
+            ("Tanvi Dave", "tanvi", 0.9),
+            ("Om Prajapati", "om", 0.84),
+            ("Mahi Jadeja", "mahi", 0.95),
+        ],
+    )
     staff = [
         Person("Dr. Neha Kapoor", f"admin@{d}", UserRole.admin),
         Person("Prof. Rahul Verma", f"teacher@{d}", UserRole.instructor),
         Person("Prof. Anjali Singh", f"anjali@{d}", UserRole.instructor),
+        Person("Prof. Mihir Dholakia", f"mihir@{d}", UserRole.instructor),
     ]
-    all_students = [s.email for s in students]
+    alumni = [
+        Person("Parth Mistry", f"parth@{d}", UserRole.learner, active=False),  # left mid-term
+    ]
+    sem5 = [s.email for s in students]
     return DemoOrg(
         slug=COLLEGE_SLUG,
         name="Demo College of Engineering",
         type=OrgType.college,
-        people=staff + students,
+        people=staff + students + alumni,
         groups=[
             DemoGroup(
                 "CE Sem 5 - Database Systems",
                 f"teacher@{d}",
-                all_students,
-                sessions=10,
-                topics=["ER diagrams", "Normalisation", "SQL joins", "Indexes", "Transactions"],
+                sem5,
+                sessions=20,
+                topics=[
+                    "Intro to DBMS",
+                    "ER diagrams",
+                    "Relational model",
+                    "Relational algebra",
+                    "SQL basics",
+                    "SQL joins",
+                    "Subqueries",
+                    "Functional dependencies",
+                    "Normalisation (1NF-3NF)",
+                    "BCNF",
+                    "Indexes",
+                    "B+ trees",
+                    "Query processing",
+                    "Transactions",
+                    "ACID properties",
+                    "Concurrency control",
+                    "Locking",
+                    "Recovery",
+                    "NoSQL overview",
+                    "Revision",
+                ],
             ),
             DemoGroup(
                 "CE Sem 5 - Operating Systems",
                 f"anjali@{d}",
-                all_students[:8],
-                sessions=6,
-                topics=["Processes", "Scheduling", "Deadlocks", "Paging"],
+                sem5[:16],
+                sessions=16,
+                topics=[
+                    "OS structure",
+                    "Processes",
+                    "Threads",
+                    "CPU scheduling",
+                    "Round robin lab",
+                    "Synchronisation",
+                    "Semaphores",
+                    "Deadlocks",
+                    "Banker's algorithm",
+                    "Memory management",
+                    "Paging",
+                    "Virtual memory",
+                    "Page replacement",
+                    "File systems",
+                    "Disk scheduling",
+                    "Revision",
+                ],
+            ),
+            DemoGroup(
+                "CE Sem 5 - Computer Networks",
+                f"mihir@{d}",
+                sem5[8:],
+                sessions=12,
+                topics=[
+                    "OSI and TCP/IP",
+                    "Physical layer",
+                    "Data link layer",
+                    "Error detection",
+                    "IP addressing",
+                    "Subnetting lab",
+                    "Routing",
+                    "TCP vs UDP",
+                    "Congestion control",
+                    "DNS and HTTP",
+                    "Network security",
+                    "Revision",
+                ],
             ),
         ],
     )
@@ -103,18 +188,29 @@ def _college() -> DemoOrg:
 
 def _company() -> DemoOrg:
     d = "company.example.com"
-    employees = [
-        Person("Kabir Malhotra", f"employee@{d}", UserRole.learner, 0.9),
-        Person("Tara Fernandes", f"tara@{d}", UserRole.learner, 0.95),
-        Person("Nikhil Bose", f"nikhil@{d}", UserRole.learner, 0.65),
-        Person("Riya Chatterjee", f"riya@{d}", UserRole.learner, 0.9),
-        Person("Sameer Khan", f"sameer@{d}", UserRole.learner, 0.85),
-        Person("Pooja Menon", f"pooja@{d}", UserRole.learner, 0.92),
-    ]
+    employees = _learners(
+        d,
+        [
+            ("Kabir Malhotra", "employee", 0.9),  # the demo employee login
+            ("Tara Fernandes", "tara", 0.95),
+            ("Nikhil Bose", "nikhil", 0.6),  # below 75%
+            ("Riya Chatterjee", "riya", 0.9),
+            ("Sameer Khan", "sameer", 0.85),
+            ("Pooja Menon", "pooja", 0.92),
+            ("Aman Gupta", "aman", 0.88),
+            ("Sara D'Souza", "sara", 0.97),
+            ("Varun Pillai", "varun", 0.7),
+            ("Neha Agarwal", "neha", 0.93),
+            ("Rahul Saxena", "rahul", 0.8),
+            ("Isha Kapadia", "isha", 0.96),
+        ],
+    )
     staff = [
         Person("Leena Thomas", f"admin@{d}", UserRole.admin),
         Person("Vikram Rao", f"trainer@{d}", UserRole.instructor),
+        Person("Farah Ali", f"farah@{d}", UserRole.instructor),
     ]
+    emails = [e.email for e in employees]
     return DemoOrg(
         slug=COMPANY_SLUG,
         name="Demo Tech Solutions",
@@ -124,9 +220,36 @@ def _company() -> DemoOrg:
             DemoGroup(
                 "Onboarding - Batch 12",
                 f"trainer@{d}",
-                [e.email for e in employees],
-                sessions=6,
-                topics=["Company tools", "Security basics", "Code review", "Deployments"],
+                emails[:8],
+                sessions=8,
+                topics=[
+                    "Welcome and HR policies",
+                    "Company tools",
+                    "Security basics",
+                    "Git workflow",
+                    "Code review",
+                    "Testing",
+                    "Deployments",
+                    "Wrap-up",
+                ],
+            ),
+            DemoGroup(
+                "Cloud Upskilling - AWS Basics",
+                f"farah@{d}",
+                emails[4:],
+                sessions=10,
+                topics=[
+                    "Cloud concepts",
+                    "IAM",
+                    "EC2",
+                    "S3",
+                    "VPC",
+                    "RDS",
+                    "Lambda",
+                    "CloudWatch",
+                    "Cost control",
+                    "Practice exam",
+                ],
             ),
         ],
     )
@@ -182,6 +305,7 @@ def _create_org(session: Session, spec: DemoOrg, password_hash: str, today: date
             name=person.name,
             password_hash=password_hash,
             role=person.role,
+            is_active=person.active,
         )
         session.add(user)
         users[person.email] = user

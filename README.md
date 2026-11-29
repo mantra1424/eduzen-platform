@@ -8,6 +8,11 @@ Each organisation's data is kept fully separate.
 
 > Work in progress. Rebuilt from a hackathon prototype.
 
+**Live demo:** https://eduzen-platform.vercel.app (one-click logins for every role).
+**[See how admins, teachers and students use it →](docs/WALKTHROUGH.md)**
+
+![A student's attendance with the below-75% warning](docs/screenshots/09-student-my-attendance.png)
+
 ## Features so far
 
 - Organisation signup (college or company) that creates the first admin
