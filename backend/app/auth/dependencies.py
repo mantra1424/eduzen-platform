@@ -40,6 +40,9 @@ def get_current_user(
     user = session.get(User, token.user_id)
     if user is None or not user.is_active or user.org_id != token.org_id:
         raise _unauthorized()
+    # Made before the last password change.
+    if token.version != user.token_version:
+        raise _unauthorized()
     return user
 
 

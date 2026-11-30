@@ -41,6 +41,12 @@ export const api = {
   signup: (data: SignupRequest) =>
     apiFetch<SignupResponse>('/organizations', { method: 'POST', body: data }),
 
+  changePassword: (currentPassword: string, newPassword: string) =>
+    apiFetch<TokenResponse>('/auth/change-password', {
+      method: 'POST',
+      body: { current_password: currentPassword, new_password: newPassword },
+    }),
+
   me: (signal?: AbortSignal) => apiFetch<User>('/auth/me', { signal }),
 
   myOrganization: (signal?: AbortSignal) => apiFetch<Organization>('/organizations/me', { signal }),

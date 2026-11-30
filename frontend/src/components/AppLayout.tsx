@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useNavigate } from 'react-router'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 
 import { useAuth } from '../auth/AuthContext'
 import { useOrganization } from '../auth/useOrganization'
@@ -29,6 +29,9 @@ export function AppLayout() {
             {user.name}
             {org && ` · ${roleLabel(user.role, org.type)}, ${org.name}`}
           </span>
+          <Link to="/account/password" className="small">
+            Change password
+          </Link>
           <button type="button" className="secondary small" onClick={handleLogout}>
             Log out
           </button>

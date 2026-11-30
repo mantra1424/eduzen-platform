@@ -25,6 +25,9 @@ class User(SQLModel, table=True):
     password_hash: str = Field(max_length=255)
     role: UserRole
     is_active: bool = Field(default=True)
+    # Goes up when the password changes. Login tokens carry the number they were made
+    # with, so every older token stops working at once.
+    token_version: int = Field(default=0, sa_column_kwargs={"server_default": "0"})
     created_at: datetime = Field(
         default_factory=lambda: datetime.now(UTC),
         sa_type=DateTime(timezone=True),
