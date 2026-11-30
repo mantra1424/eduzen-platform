@@ -52,3 +52,14 @@ jobs:
       - name: Reset the demo organisations
         if: steps.check.outputs.skip != 'true'
         run: uv run python -m app.demo reset
+
+      # GitHub switches off scheduled workflows in a public repository after 60 days without
+      # activity, and this one would stop without a word. Failing emails the owner in time.
+      - name: Warn before GitHub switches this schedule off
+        run: |
+          days=$(( ( $(date +%s) - $(git log -1 --format=%ct) ) / 86400 ))
+          echo "Last commit: $days days ago."
+          if [ "$days" -ge 45 ]; then
+            echo "::error::No commits for $days days. Push any commit to keep the nightly reset running."
+            exit 1
+          fi

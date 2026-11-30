@@ -22,7 +22,7 @@ jobs:
     # A throwaway Postgres for this run only, same version as docker-compose.yml.
     services:
       postgres:
-        image: postgres:16-alpine
+        image: postgres:18-alpine
         env:
           POSTGRES_USER: eduzen
           POSTGRES_PASSWORD: ci-password
