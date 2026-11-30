@@ -19,6 +19,7 @@ Planned, not built yet: assessments, and an AI assistant that answers questions 
 - Organisation signup (college or company) that creates the first admin
 - Login with argon2-hashed passwords and JWT tokens; logout; expired sessions send users back to login
 - Login lockout: 5 wrong passwords for an email lock it for 15 minutes (unknown emails too, so it never reveals who has an account)
+- Change password: asks for the current one, limits guesses, and ends every older login on every device
 - Signup limit: at most 20 new organisations per 24 hours, so nobody can fill the database
 - Strict Content-Security-Policy and security headers on the website
 - Admin dashboard: overall and weekly attendance, students below 75% across all classes, per-class comparison

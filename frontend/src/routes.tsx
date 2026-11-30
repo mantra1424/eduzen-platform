@@ -5,6 +5,7 @@ import { SessionPage } from './attendance/SessionPage'
 import { GuestOnly, RequireAuth, RequireRole } from './auth/guards'
 import { AppLayout } from './components/AppLayout'
 import { PublicLayout } from './components/PublicLayout'
+import { ChangePasswordPage } from './pages/ChangePasswordPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { GroupLayout, GroupMembersTab } from './pages/GroupDetailPage'
 import { GroupsPage } from './pages/GroupsPage'
@@ -36,6 +37,7 @@ export const routes: RouteObject[] = [
         element: <AppLayout />,
         children: [
           { path: '/', element: <DashboardPage /> },
+          { path: '/account/password', element: <ChangePasswordPage /> },
           { path: '/groups', element: <GroupsPage /> },
           {
             // Classroom page: shared header and tabs, with each tab as a child route.

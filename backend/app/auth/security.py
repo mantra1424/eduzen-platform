@@ -36,6 +36,7 @@ class TokenData:
     user_id: int
     org_id: int
     role: UserRole
+    version: int
 
 
 class InvalidTokenError(Exception):
@@ -43,7 +44,11 @@ class InvalidTokenError(Exception):
 
 
 def create_access_token(
-    user_id: int, org_id: int, role: UserRole, expires_in: timedelta | None = None
+    user_id: int,
+    org_id: int,
+    role: UserRole,
+    expires_in: timedelta | None = None,
+    token_version: int = 0,
 ) -> str:
     now = datetime.now(UTC)
     expires_in = expires_in or timedelta(minutes=settings.jwt_expire_minutes)
@@ -51,6 +56,7 @@ def create_access_token(
         "sub": str(user_id),  # "subject": who the token is for (must be a string)
         "org_id": org_id,
         "role": role.value,
+        "ver": token_version,  # must match the user's; see User.token_version
         "iat": now,  # issued at
         "exp": now + expires_in,  # PyJWT rejects the token after this time
     }
@@ -70,6 +76,8 @@ def decode_access_token(token: str) -> TokenData:
             user_id=int(payload["sub"]),
             org_id=int(payload["org_id"]),
             role=UserRole(payload["role"]),
+            # Tokens made before versions existed count as 0, so nobody was logged out then.
+            version=int(payload.get("ver", 0)),
         )
-    except (jwt.PyJWTError, KeyError, ValueError) as exc:
+    except (jwt.PyJWTError, KeyError, TypeError, ValueError) as exc:
         raise InvalidTokenError from exc

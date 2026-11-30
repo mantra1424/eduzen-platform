@@ -45,7 +45,9 @@ def auth_headers(user: User) -> dict[str, str]:
     """Headers for a request made as this user."""
     from app.auth.security import create_access_token
 
-    token = create_access_token(user_id=user.id, org_id=user.org_id, role=user.role)
+    token = create_access_token(
+        user_id=user.id, org_id=user.org_id, role=user.role, token_version=user.token_version
+    )
     return {"Authorization": f"Bearer {token}"}
 
 

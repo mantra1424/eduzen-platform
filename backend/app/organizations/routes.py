@@ -16,7 +16,9 @@ def signup(data: OrganizationSignup, session: SessionDep) -> SignupResponse:
     """Public: create a new organisation and its first admin, and log the admin in."""
     org, admin = signup_organization(session, data)
 
-    token = create_access_token(user_id=admin.id, org_id=org.id, role=admin.role)
+    token = create_access_token(
+        user_id=admin.id, org_id=org.id, role=admin.role, token_version=admin.token_version
+    )
     return SignupResponse(
         organization=OrganizationPublic.model_validate(org),
         user=UserPublic.model_validate(admin),

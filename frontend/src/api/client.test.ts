@@ -109,6 +109,22 @@ describe('apiFetch', () => {
     unsubscribe()
   })
 
+  it('a late 401 for an old token leaves the newer login alone', async () => {
+    setToken('old.token')
+    const listener = vi.fn()
+    const unsubscribe = onUnauthorized(listener)
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+      setToken('new.token') // the password changed while this request was on its way
+      return new Response('{"detail":"Not authenticated"}', { status: 401 })
+    })
+
+    await expect(apiFetch('/auth/me')).rejects.toMatchObject({ status: 401 })
+
+    expect(getToken()).toBe('new.token')
+    expect(listener).not.toHaveBeenCalled()
+    unsubscribe()
+  })
+
   it('on 401 without a token (e.g. wrong password): does not notify', async () => {
     const listener = vi.fn()
     const unsubscribe = onUnauthorized(listener)

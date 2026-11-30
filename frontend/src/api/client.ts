@@ -58,7 +58,9 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
     throw new ApiError(0, "Can't reach the server. Check your connection and try again.")
   }
 
-  if (response.status === 401 && token) {
+  // Only if it's still the saved one: a slow request sent before a password change comes
+  // back 401 for the old token, and mustn't throw away the new one.
+  if (response.status === 401 && token && token === getToken()) {
     // Our saved token is expired or no longer valid.
     clearToken()
     unauthorizedListeners.forEach((listener) => listener())
