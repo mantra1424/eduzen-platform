@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:16-alpine
+    image: postgres:18-alpine # the same major version as production (Neon)
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
@@ -10,7 +10,8 @@ services:
       # 5433 on your Mac, so it won't clash with any Postgres you already run on 5432
       - "${POSTGRES_PORT:-5433}:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      # From version 18 the image keeps data in a per-version folder under here.
+      - pgdata18:/var/lib/postgresql
       - ./docker/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
@@ -19,4 +20,4 @@ services:
       retries: 10
 
 volumes:
-  pgdata:
+  pgdata18:

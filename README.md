@@ -44,6 +44,9 @@ uv sync
 uv run uvicorn app.main:app --reload
 ```
 
+Postgres is version 18, the same as production. If you set this up when it was 16, the old data is
+still in the `eduzen_pgdata` Docker volume; run `uv run alembic upgrade head` on the new database.
+
 Check it's running: <http://localhost:8000/health> should return `{"status": "ok", "database": "ok"}`.
 API docs: <http://localhost:8000/docs>.
 
