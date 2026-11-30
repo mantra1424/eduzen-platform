@@ -2,9 +2,10 @@
 
 [![CI](https://github.com/mantra1424/eduzen-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/mantra1424/eduzen-platform/actions/workflows/ci.yml)
 
-A learning platform for colleges and companies: groups (classrooms or teams), attendance,
-assessments, and an AI assistant that answers questions from uploaded documents.
-Each organisation's data is kept fully separate.
+A learning platform for colleges and companies: groups (classrooms or teams),
+attendance, and an admin dashboard. Each organisation's data is kept fully separate.
+
+Planned, not built yet: assessments, and an AI assistant that answers questions from uploaded documents.
 
 > Work in progress. Rebuilt from a hackathon prototype.
 
@@ -18,6 +19,7 @@ Each organisation's data is kept fully separate.
 - Organisation signup (college or company) that creates the first admin
 - Login with argon2-hashed passwords and JWT tokens; logout; expired sessions send users back to login
 - Login lockout: 5 wrong passwords for an email lock it for 15 minutes (unknown emails too, so it never reveals who has an account)
+- Signup limit: at most 20 new organisations per 24 hours, so nobody can fill the database
 - Strict Content-Security-Policy and security headers on the website
 - Admin dashboard: overall and weekly attendance, students below 75% across all classes, per-class comparison
 - Admin user management and groups (classrooms/teams) with role-based permissions
@@ -72,7 +74,8 @@ site and no CORS setup is needed.
 | Render | `DATABASE_URL` | Neon connection string (`postgres://…?sslmode=require` works as given) |
 | Render | `JWT_SECRET` | a new random secret: `openssl rand -hex 32` |
 | Render | `DEMO_MODE` | `true` to create the demo organisations on first start |
-| Render | Health check path | `/health` |
+| Render | Health check path | `/ping` (not `/health`, which would keep Neon awake) |
+| Render | `MAX_SIGNUPS_PER_DAY` | optional; 20 if not set, 0 turns signup off |
 | Vercel | Root directory | `frontend` |
 | GitHub Actions secret | `DEMO_DATABASE_URL` | same Neon connection string, for the nightly demo reset |
 
@@ -81,10 +84,17 @@ One-click demo logins are switched on for production builds by `frontend/.env.pr
 
 On every start the container runs `alembic upgrade head`, then (with `DEMO_MODE=true`)
 `python -m app.demo ensure`, then serves on `$PORT`. The **Reset demo data** workflow recreates
-the two demo organisations nightly at 03:00 IST; it never touches other organisations.
+the two demo organisations every night. It's scheduled for 03:00 IST, but GitHub can start it hours
+late. It never touches other organisations.
 
 The free Render plan pauses the backend when idle. The login page starts waking it as soon as it
 opens, and the app explains the wait if it takes more than a few seconds.
+
+### Uptime monitor
+
+Point it at `https://eduzen-platform.vercel.app/api/ping`, which checks Vercel and the backend.
+`/health` also queries the database, so frequent checks of it stop Neon's free plan from sleeping
+and use up its compute allowance. Render's own health check needs `/ping` for the same reason.
 
 ## Tests
 

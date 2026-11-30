@@ -1,5 +1,5 @@
 import { mockFetch } from '../test/utils'
-import { ApiError, apiFetch, onUnauthorized } from './client'
+import { ApiError, SERVER_BUSY_MESSAGE, apiFetch, onUnauthorized } from './client'
 import { getToken, setToken } from './token'
 
 beforeEach(() => localStorage.clear())
@@ -59,6 +59,27 @@ describe('apiFetch', () => {
     mockFetch(422, { detail: [{ loc: ['body', 'email'], msg: 'value is not a valid email' }] })
 
     await expect(apiFetch('/users')).rejects.toThrow('email: value is not a valid email')
+  })
+
+  it("explains a 429 from the host's bot protection, which sends a web page", async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response('<!DOCTYPE html><title>Just a moment...</title>', {
+        status: 429,
+        headers: { 'Content-Type': 'text/html' },
+      }),
+    )
+
+    await expect(apiFetch('/auth/login', { method: 'POST', body: {} })).rejects.toMatchObject({
+      status: 429,
+      message: SERVER_BUSY_MESSAGE,
+    })
+  })
+
+  it('keeps our own 429 message (login lockout, signup limit)', async () => {
+    const detail = 'Too many failed login attempts. Try again in 15 minutes.'
+    mockFetch(429, { detail })
+
+    await expect(apiFetch('/auth/login', { method: 'POST', body: {} })).rejects.toThrow(detail)
   })
 
   it('returns undefined for 204 No Content', async () => {
