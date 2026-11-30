@@ -59,7 +59,8 @@ The teacher only sees **their own** classrooms. Other classrooms return "not fou
 ![Teacher dashboard](screenshots/06-teacher-dashboard.png)
 
 **Sessions**: pick the date, type a topic (optional) and press **Start session**. Every past
-class is listed with its counts. Sessions can be changed for 7 days, then they lock.
+class is listed with its counts. Teachers can change an open
+session for 7 days; after that only an admin can. Only an admin can reopen a closed session.
 
 ![Teacher session list](screenshots/07-teacher-attendance.png)
 

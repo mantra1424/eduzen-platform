@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = Field(default=720, gt=0)  # 12 hours
 
+    # Signup is public, so cap new organisations per rolling 24 hours, for everyone together.
+    max_signups_per_day: int = Field(default=20, ge=0)
+
     @field_validator("database_url", "test_database_url")
     @classmethod
     def use_psycopg_driver(cls, url: str | None) -> str | None:

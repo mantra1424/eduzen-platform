@@ -26,6 +26,9 @@ export function onUnauthorized(listener: UnauthorizedListener): () => void {
   return () => unauthorizedListeners.delete(listener)
 }
 
+export const SERVER_BUSY_MESSAGE =
+  'The server is busy or still waking up. Please wait a minute and try again.'
+
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
 interface RequestOptions {
@@ -86,5 +89,8 @@ async function readErrorMessage(response: Response): Promise<string> {
   } catch {
     // The body wasn't JSON; fall through.
   }
+  // Our own 429s (login lockout, signup limit) say why, and were returned above. One without
+  // our message comes from the host's bot protection in front of the server.
+  if (response.status === 429) return SERVER_BUSY_MESSAGE
   return `Request failed (${response.status})`
 }
